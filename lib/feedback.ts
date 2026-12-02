@@ -5,7 +5,4 @@ export const FEEDBACK_EMAIL = "jordansmithdev@gmail.com";
 export const FEEDBACK_SUBJECT = "Wingspan score sheet";
 
 /** Opens a mail draft to the feedback address with the subject filled in. */
-export const feedbackHref = (
-  email: string = FEEDBACK_EMAIL,
-  subject: string = FEEDBACK_SUBJECT
-) => `mailto:${email}?subject=${encodeURIComponent(subject)}`;
+export const FEEDBACK_HREF = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(FEEDBACK_SUBJECT)}`;
