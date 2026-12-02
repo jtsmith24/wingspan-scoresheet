@@ -913,6 +913,18 @@ button.past-slip:hover {
   opacity: 0.75;
 }
 
+/* The last line on the page: small, faint, out of the way. */
+.site-footer {
+  max-width: 22rem;
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+.site-footer .text-link {
+  margin: 0;
+}
+
 /* Expansion tabs */
 .sheet-with-tabs {
   position: relative;
