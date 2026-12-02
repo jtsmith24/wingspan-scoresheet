@@ -1,3 +1,4 @@
+import { FeedbackFooter } from '@/components/FeedbackFooter'
 import { Scorepad } from '@/components/Scorepad'
 
 export default function Home() {
@@ -7,6 +8,7 @@ export default function Home() {
         <h1 className="wordmark text-4xl sm:text-6xl">WINGSPAN</h1>
       </header>
       <Scorepad />
+      <FeedbackFooter />
     </main>
   )
 }
