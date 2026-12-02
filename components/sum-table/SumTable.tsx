@@ -77,6 +77,18 @@ export const sheetTitle = ({
   return players.length === 1 ? "Solo" : "Multiplayer";
 };
 
+/**
+ * The Unused food row's label, shared by the live sheet and past games.
+ * Oceania's nectar looks like food but doesn't count for the tiebreak.
+ */
+export const TiebreakLabel = ({ oceania }: { oceania: boolean }) => (
+  <th colSpan={2} scope="row" className="row-label hand-caps">
+    <span>Unused food</span>
+    <small>Tiebreak</small>
+    {oceania && <small>not nectar</small>}
+  </th>
+);
+
 const SumTable = ({
   game,
   onPlayersChange,
@@ -595,10 +607,7 @@ const SumTable = ({
             </tr>
             {showTiebreak && (
               <tr className="tiebreak-row" style={liftDelay(rows.length)}>
-                <th colSpan={2} scope="row" className="row-label hand-caps">
-                  <span>Unused food</span>
-                  <small>Tiebreak</small>
-                </th>
+                <TiebreakLabel oceania={config.oceania} />
                 {players.map((player, col) => (
                   <td key={player.id} className="score-cell">
                     {renderInput(

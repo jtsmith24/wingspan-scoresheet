@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Ask } from "./ConfirmDialog";
 import { SavedStamp } from "./SavedStamp";
-import SumTable, { sheetTitle } from "./sum-table/SumTable";
+import SumTable, { sheetTitle, TiebreakLabel } from "./sum-table/SumTable";
 import { editBase, playerHasData, SavedGame } from "@/lib/game";
 import { withCodes } from "@/lib/names";
 import {
@@ -190,9 +190,7 @@ const FullSheet = ({ game }: { game: SavedGame }) => {
             </tr>
             {tiebreak && (
               <tr className="tiebreak-row">
-                <th colSpan={2} scope="row" className="row-label hand-caps">
-                  <span>Unused food</span>
-                </th>
+                <TiebreakLabel oceania={game.config.oceania} />
                 {columns.map((p, i) => (
                   <td key={i} className="past-cell">
                     {p.unusedFood ?? "–"}

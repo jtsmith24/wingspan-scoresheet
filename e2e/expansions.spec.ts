@@ -120,6 +120,34 @@ test.describe("Oceania nectar", () => {
     await expect(sheet.result()).toHaveText("Player 2 won with 12");
   });
 
+  test("a tie says nectar isn't food, on the sheet and the past sheet", async ({ page }) => {
+    const sheet = await openApp(page);
+    await sheet.expansions(["Oceania"]);
+    await sheet.fillEvery(0, 2);
+    await sheet.fillEvery(1, 2);
+    const lines = ["Unused food", "Tiebreak", "not nectar"];
+    const label = page.locator(".tiebreak-row th");
+    await expect(label.locator("> *")).toHaveText(lines);
+    await expect(label).toHaveCSS("text-align", "center");
+    // Each line stays one line and fits the label cell.
+    const fits = () =>
+      label.evaluate(th =>
+        [...th.children].map(
+          el => el.getClientRects().length === 1 && el.scrollWidth <= th.clientWidth
+        )
+      );
+    expect(await fits()).toEqual([true, true, true]);
+    const food = page.locator(".tiebreak-row input");
+    await food.nth(0).fill("3");
+    await food.nth(1).fill("1");
+    await sheet.endButton().click();
+    await sheet.pastButton().click();
+    await page.locator(".past-slip").first().click();
+    const past = page.locator(".past-sheet .tiebreak-row th");
+    await expect(past.locator("> *")).toHaveText(lines);
+    await expect(past).toHaveCSS("text-align", "center");
+  });
+
   test("nectar-only player still gets a total", async ({ page }) => {
     const sheet = await openApp(page);
     await sheet.expansions(["Oceania"]);
