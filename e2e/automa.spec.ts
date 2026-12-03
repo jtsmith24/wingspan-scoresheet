@@ -8,7 +8,7 @@ import {
   Sheet,
   test,
 } from "./helpers";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 const history = (page: Page) =>
   readStorage(page, KEYS.history).then(h => h ?? []);
@@ -266,6 +266,37 @@ test.describe("an Automa game", () => {
     await expect(sheet.result()).toContainText("Jordan and the Automa shared the win with 68");
     await sheet.cell(7, 0).fill("4");
     await expect(sheet.result()).toContainText("Jordan beat the Automa on the tiebreak");
+  });
+
+  test("centers the tokens-left caption under the Automa's number, here and in Past games", async ({ page }) => {
+    const sheet = await automaGame(page);
+    await sheet.expansions(["Asia"]);
+    await sheet.cell(4, 1).fill("11");
+    await sheet.cell(0, 0).fill("30");
+    await sheet.cell(7, 0).fill("4");
+    await expect(page.locator(".automa-tiebreak")).toHaveText("3tokens left");
+    // How far the caption's text sits from the number's, center to center, in px.
+    const offset = (cell: Locator) =>
+      cell.evaluate(td => {
+        const center = (node: Node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const r = range.getBoundingClientRect();
+          return r.left + r.width / 2;
+        };
+        const caption = td.querySelector("small")!;
+        const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+        let number: Node | null = walker.nextNode();
+        while (number && !number.textContent!.trim()) number = walker.nextNode();
+        return Math.abs(center(caption) - center(number!));
+      });
+    expect(await offset(page.locator(".automa-tiebreak"))).toBeLessThan(2);
+    await sheet.endButton().click();
+    await sheet.pastButton().click();
+    await page.locator("button.past-slip").first().click();
+    const past = full(page).locator(".tiebreak-row td:has(.past-unit)");
+    await expect(past).toHaveText("3tokens left");
+    expect(await offset(past)).toBeLessThan(2);
   });
 
   test("gives the Automa 2 food in a tie without cache or hoard", async ({ page }) => {
