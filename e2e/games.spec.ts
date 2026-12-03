@@ -427,6 +427,9 @@ test.describe("Past games", () => {
     await expect(slips(page)).toContainText("won on unused food 4 to 1");
     await slips(page).click();
     await expect(page.locator(".past-sheet .tiebreak-row")).toContainText("4");
+    const label = page.locator(".past-sheet .tiebreak-row th");
+    await expect(label.locator("> *")).toHaveText(["Unused food", "Tiebreak"]);
+    await expect(label).toHaveCSS("text-align", "center");
   });
 });
 

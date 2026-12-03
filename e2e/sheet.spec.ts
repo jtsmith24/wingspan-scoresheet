@@ -236,6 +236,16 @@ test.describe("ties", () => {
     await expect(sheet.circled()).toHaveCount(2);
   });
 
+  test("the food row's label is centered and says nothing of nectar", async ({ page }) => {
+    const sheet = await openApp(page);
+    await sheet.fillEvery(0, 2);
+    await sheet.fillEvery(1, 2);
+    const label = page.locator(".tiebreak-row th");
+    await expect(label.locator("> *")).toHaveText(["Unused food", "Tiebreak"]);
+    await expect(label).toHaveCSS("text-align", "center");
+    await expect(label.locator("small")).toHaveCSS("margin-left", "0px");
+  });
+
   test("breaking the tie on points hides the food row", async ({ page }) => {
     const sheet = await openApp(page);
     await sheet.fillEvery(0, 2);

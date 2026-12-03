@@ -467,8 +467,10 @@ tr.group-start:not(:first-child) > * {
   border-top: 1px dashed var(--ink) !important;
 }
 
+/* Centered: the row spans the same width as Total above it. Beats the
+   left-aligned .row-label. One short line each, so nothing wraps. */
 .tiebreak-row th {
-  text-align: left !important;
+  text-align: center !important;
 }
 
 .tiebreak-row small {
@@ -476,6 +478,16 @@ tr.group-start:not(:first-child) > * {
   margin-left: 1.75rem;
   font-size: 0.75rem;
   opacity: 0.6;
+}
+
+.tiebreak-row th > * {
+  display: block;
+  white-space: nowrap;
+}
+
+.tiebreak-row th small {
+  margin-left: 0;
+  line-height: 1.1;
 }
 
 .sheet-result {
@@ -743,6 +755,11 @@ button.past-slip:hover {
 
 .past-sheet .total-row > * {
   height: 3rem !important;
+}
+
+/* Room above and below the tiebreak label's three lines in Oceania games. */
+.past-sheet .tiebreak-row th {
+  padding-block: 0.3rem !important;
 }
 
 .past-name {
