@@ -345,6 +345,13 @@ test.describe("Past games", () => {
     await expect.poll(onEntry).toBe(false);
     await sheet.pastButton().click();
     await expect.poll(onEntry).toBe(true);
+    // On a phone the drawer fills the screen, leaving nothing outside to tap.
+    if (test.info().project.name === "desktop") {
+      await page.locator(".past-dim").click({ position: { x: 10, y: 10 } });
+      await expect.poll(onEntry).toBe(false);
+      await sheet.pastButton().click();
+      await expect.poll(onEntry).toBe(true);
+    }
     // A step left behind would have added to the history instead.
     expect(await steps()).toBe(length);
     await page.goBack();
