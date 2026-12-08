@@ -687,6 +687,53 @@ test.describe("editing a past game", () => {
     expect(saved.summary).toBe("Jordan won with 60");
   });
 
+  test("Save changes waits for a real change, and goes again when it's undone", async ({ page }) => {
+    const sheet = await openApp(page);
+    await endQuickGame(sheet);
+    await openFirstSlip(sheet, page);
+    await edit(page).click();
+    await expect(saveChanges(page)).toBeDisabled();
+    await pastCell(page, 0, 1).fill("6");
+    await expect(saveChanges(page)).toBeEnabled();
+    await pastCell(page, 0, 1).fill("5");
+    await expect(saveChanges(page)).toBeDisabled();
+    const name = page.locator("#past-name-0");
+    for (const [typed, changed] of [["Morgan", true], ["Jordan", false]] as const) {
+      await name.click();
+      await name.fill(typed);
+      await name.press("Enter");
+      await expect(saveChanges(page)).toBeEnabled({ enabled: changed });
+    }
+    // Food typed during a passing tie is hidden once the score is put back.
+    await pastCell(page, 0, 1).fill("35");
+    await full(page).locator(".tiebreak-row input").nth(0).fill("3");
+    await expect(saveChanges(page)).toBeEnabled();
+    await pastCell(page, 0, 1).fill("5");
+    await expect(saveChanges(page)).toBeDisabled();
+    await full(page).getByRole("button", { name: "Cancel" }).click();
+    await expect(edit(page)).toBeVisible();
+  });
+
+  test("changing unused food enables Save changes; changing it back doesn't", async ({ page }) => {
+    const sheet = await openApp(page);
+    await playQuickGame(sheet);
+    await sheet.fillEvery(1, 10);
+    await page.locator(".tiebreak-row input").nth(0).fill("4");
+    await page.locator(".tiebreak-row input").nth(1).fill("1");
+    await sheet.endButton().click();
+    await openFirstSlip(sheet, page);
+    await edit(page).click();
+    await expect(saveChanges(page)).toBeDisabled();
+    const food = full(page).locator(".tiebreak-row input").nth(1);
+    await food.fill("5");
+    await expect(saveChanges(page)).toBeEnabled();
+    await food.fill("1");
+    await expect(saveChanges(page)).toBeDisabled();
+    await food.fill("5");
+    await saveChanges(page).click();
+    await expect(full(page).locator(".sheet-result")).toContainText("Sam won with 60");
+  });
+
   test("can't save a game with every score cleared", async ({ page }) => {
     const sheet = await openApp(page);
     await sheet.setName(0, "Jordan");

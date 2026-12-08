@@ -237,6 +237,42 @@ export function toSavedGame(
 export const editBase = (game: SavedGame) =>
   JSON.stringify([game.sheet, game.automa?.sheet]);
 
+/** Same text in every box. A box never typed in is the same as an emptied one. */
+const sameBoxes = (
+  a: Partial<Record<string, string>>,
+  b: Partial<Record<string, string>>
+) =>
+  Object.keys({ ...a, ...b }).every(key => (a[key] ?? "") === (b[key] ?? ""));
+
+/**
+ * Whether an edit of a past game differs from it in anything typed. Header
+ * codes follow from names, so retyping the same name isn't a change.
+ */
+export function isEdited(
+  saved: SavedGame,
+  { players, automa }: Pick<CurrentGame, "players" | "automa">
+): boolean {
+  const sameColumn = (a: AutomaSheet, b: AutomaSheet) =>
+    sameBoxes(a.scores, b.scores) && sameBoxes(a.nectarSpent, b.nectarSpent);
+  // Food only shows for players tied for the most points. Any typed during a
+  // passing tie is hidden again once the scores are put back.
+  const tied = ["food", "shared", "needs-food"].includes(saved.decision);
+  const best = Math.max(...saved.players.map(p => p.total));
+  return (
+    players.some((p, i) => {
+      const old = saved.sheet[i];
+      return (
+        p.name !== old.name ||
+        !sameColumn(p, old) ||
+        (tied &&
+          saved.players[i].total === best &&
+          p.unusedFood !== old.unusedFood)
+      );
+    }) ||
+    (!!automa && !!saved.automa && !sameColumn(automa, saved.automa.sheet))
+  );
+}
+
 /**
  * Newest first, capped so storage can't grow forever. Re-saving a game
  * updates its entry in place and keeps the day it was first saved.

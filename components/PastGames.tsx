@@ -4,7 +4,7 @@ import { Ask } from "./ConfirmDialog";
 import { SavedStamp } from "./SavedStamp";
 import { useBackButton } from "./useBackButton";
 import SumTable, { sheetTitle, TiebreakLabel } from "./sum-table/SumTable";
-import { editBase, playerHasData, SavedGame } from "@/lib/game";
+import { editBase, isEdited, playerHasData, SavedGame } from "@/lib/game";
 import { withCodes } from "@/lib/names";
 import {
   automaTokensInPlay,
@@ -414,6 +414,7 @@ export const PastGames = ({
                     className="ink-button ink-button-primary"
                     disabled={
                       changedElsewhere ||
+                      !isEdited(open, draft) ||
                       !(
                         draft.players.some(p =>
                           playerHasData(p, open.config)

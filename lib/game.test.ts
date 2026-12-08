@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   addToHistory,
+  isEdited,
   missingScores,
   playerHasData,
   isCurrentGame,
@@ -320,5 +321,27 @@ describe("grid navigation", () => {
     const enabled = ({ row }: { row: number }) => row !== 1;
     expect(nextCell({ row: 0, col: 0 }, "down", 3, 1, enabled)).toEqual({ row: 2, col: 0 });
     expect(nextCell({ row: 0, col: 0 }, "down", 2, 1, enabled)).toBeNull();
+  });
+});
+
+describe("isEdited", () => {
+  const game = newGame(DEFAULT_CONFIG, ["Jordan", "Sam"]);
+  fill(game.players[0], "9");
+  fill(game.players[1], "5");
+  const saved = toSavedGame(game);
+  const withFirst = (change: Partial<PlayerSheet>) => ({
+    players: [{ ...saved.sheet[0], ...change }, saved.sheet[1]],
+  });
+
+  it("is false until something typed differs", () => {
+    expect(isEdited(saved, { players: saved.sheet })).toBe(false);
+    expect(isEdited(saved, withFirst({ name: "Morgan" }))).toBe(true);
+    expect(isEdited(saved, withFirst({ scores: { ...saved.sheet[0].scores, birds: "8" } }))).toBe(true);
+    expect(isEdited(saved, withFirst({ nectarSpent: { forest: "1" } }))).toBe(true);
+  });
+
+  it("ignores a box typed in and emptied again, and a re-made header code", () => {
+    expect(isEdited(saved, withFirst({ nectarSpent: { forest: "" } }))).toBe(false);
+    expect(isEdited(saved, withFirst({ code: "JRD" }))).toBe(false);
   });
 });
