@@ -411,8 +411,14 @@ test.describe("an ended Automa game", () => {
     await expect(full(page).locator(".automa-head")).toHaveText("Automa");
     await expect(full(page).locator(".leader")).toHaveText("86");
     await full(page).getByRole("button", { name: "Edit" }).click();
+    const save = full(page).getByRole("button", { name: "Save changes" });
+    await expect(save).toBeDisabled();
     await page.locator("#past-cell-0-1-up").fill("11");
-    await full(page).getByRole("button", { name: "Save changes" }).click();
+    await expect(save).toBeEnabled();
+    await page.locator("#past-cell-0-1-up").fill("41");
+    await expect(save).toBeDisabled();
+    await page.locator("#past-cell-0-1-up").fill("11");
+    await save.click();
     await expect(full(page).locator(".sheet-result")).toHaveText("Jordan beat the Automa, 76 to 56");
   });
 
